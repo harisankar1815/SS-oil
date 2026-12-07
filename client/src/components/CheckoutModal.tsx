@@ -18,6 +18,7 @@ import {
 import { CartItem, PlacedOrder, UserProfile } from '../types';
 import { useLanguage, getLocalizedProductName } from '../context/LanguageContext';
 import { useOffers } from '../context/OfferContext';
+import { API_BASE_URL } from '../utils/api';
 import { resolveProductImage } from '../utils/productUtils';
 
 interface CheckoutModalProps {
@@ -218,8 +219,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     };
 
     try {
-      // Attempt live POST to Express Backend API (Local or Render)
-      const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+      // Attempt live POST to Express Backend API (Local or Vercel)
       const response = await fetch(`${API_BASE_URL}/api/orders`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

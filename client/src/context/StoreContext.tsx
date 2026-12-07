@@ -12,13 +12,7 @@ import {
   DEFAULT_STANDING_BOTTLES,
 } from '../types';
 import { PRODUCTS_DATA, CATEGORIES_DATA } from '../data/oilData';
-
-const API_BASE_URL =
-  import.meta.env.VITE_API_URL ||
-  (typeof window !== 'undefined' &&
-  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-    ? 'http://localhost:5000'
-    : '');
+import { API_BASE_URL } from '../utils/api';
 
 const getDeletedProductIds = (): string[] => {
   try {
@@ -459,7 +453,6 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   // Helper to fetch live from backend API if online
   const refreshData = useCallback(async () => {
-    if (!API_BASE_URL) return;
     try {
       setIsLoading(true);
       const [catRes, prodRes] = await Promise.allSettled([
@@ -745,7 +738,6 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     });
 
     // Background API call
-    if (!API_BASE_URL) return;
     try {
       await fetch(`${API_BASE_URL}/api/products/${updatedProduct.id}`, {
         method: 'PUT',
@@ -807,7 +799,6 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     });
 
     // 2. Persist to API if reachable
-    if (!API_BASE_URL) return;
     try {
       const res = await fetch(`${API_BASE_URL}/api/products`, {
         method: 'POST',
@@ -889,7 +880,6 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     });
 
     // Background API call
-    if (!API_BASE_URL) return;
     try {
       await fetch(`${API_BASE_URL}/api/products/${encodeURIComponent(productId)}`, {
         method: 'DELETE',
@@ -919,7 +909,6 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       return [];
     });
 
-    if (!API_BASE_URL) return;
     try {
       await fetch(`${API_BASE_URL}/api/products`, {
         method: 'DELETE',
@@ -989,7 +978,6 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       return next;
     });
 
-    if (!API_BASE_URL) return;
     try {
       const res = await fetch(`${API_BASE_URL}/api/products/categories`, {
         method: 'POST',
@@ -1041,7 +1029,6 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       return next;
     });
 
-    if (!API_BASE_URL) return;
     try {
       await fetch(`${API_BASE_URL}/api/products/categories/${encodeURIComponent(apiTargetId)}`, {
         method: 'DELETE',

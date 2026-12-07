@@ -90,9 +90,10 @@ app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
   });
 });
 
-// Start Server (Bind to 0.0.0.0 so Render and cloud hosts can detect and route traffic)
-app.listen(Number(PORT), '0.0.0.0', () => {
-  console.log(`
+// Start Server locally (Vercel invokes the exported Express app as a serverless handler)
+if (!process.env.VERCEL) {
+  app.listen(Number(PORT), '0.0.0.0', () => {
+    console.log(`
   🛢️ ====================================================
      SS OIL E-Commerce Backend Server Ready
      Port:        http://localhost:${PORT}
@@ -102,4 +103,8 @@ app.listen(Number(PORT), '0.0.0.0', () => {
      Categories:  http://localhost:${PORT}/api/products/categories
   ====================================================
   `);
-});
+  });
+}
+
+export { app };
+export default app;

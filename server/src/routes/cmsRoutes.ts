@@ -1,14 +1,9 @@
 import { Router, Request, Response } from 'express';
 import fs from 'fs';
-import path from 'path';
+import { getDataDir, resolveDataFilePath } from '../utils/dataFile.js';
 
-const DATA_DIR = typeof __dirname !== 'undefined'
-  ? path.resolve(__dirname, '../../data')
-  : path.resolve(process.cwd(), 'data');
-if (!fs.existsSync(DATA_DIR)) {
-  try { fs.mkdirSync(DATA_DIR, { recursive: true }); } catch (e) {}
-}
-const CMS_FILE = path.join(DATA_DIR, 'cms_data.json');
+const DATA_DIR = getDataDir();
+const CMS_FILE = resolveDataFilePath('cms_data.json');
 
 export const cmsRouter = Router();
 

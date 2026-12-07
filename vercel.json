@@ -1,4 +1,13 @@
 {
+  "version": 2,
+  "installCommand": "npm install --prefix client && npm install --prefix server",
+  "buildCommand": "npm run build --prefix server && npm run build --prefix client",
+  "outputDirectory": "client/dist",
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "server/node_modules/.prisma/**,server/node_modules/@prisma/client/**,server/data/**"
+    }
+  },
   "headers": [
     {
       "source": "/(.*)",
@@ -21,9 +30,16 @@
   ],
   "rewrites": [
     {
-      "source": "/(.*)",
-      "destination": "/"
+      "source": "/api/(.*)",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/health",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/((?!api/|health$).*)",
+      "destination": "/index.html"
     }
   ]
 }
-

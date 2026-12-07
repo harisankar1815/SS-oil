@@ -1,10 +1,11 @@
 import { Router, Request, Response } from 'express';
 import fs from 'fs';
 import path from 'path';
+import { resolveDataFilePath } from '../utils/dataFile.js';
 
 export const inquiryRouter = Router();
 
-const INQUIRIES_FILE = path.join(__dirname, '../../data/inquiries_data.json');
+const INQUIRIES_FILE = resolveDataFilePath('inquiries_data.json');
 
 interface ContactInquiry {
   id: string;

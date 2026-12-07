@@ -1,15 +1,10 @@
 import { Router, Request, Response } from 'express';
 import { prisma } from '../config/db.js';
 import fs from 'fs';
-import path from 'path';
+import { getDataDir, resolveDataFilePath } from '../utils/dataFile.js';
 
-const DATA_DIR = typeof __dirname !== 'undefined'
-  ? path.resolve(__dirname, '../../data')
-  : path.resolve(process.cwd(), 'data');
-if (!fs.existsSync(DATA_DIR)) {
-  try { fs.mkdirSync(DATA_DIR, { recursive: true }); } catch (e) {}
-}
-const BACKUP_FILE = path.join(DATA_DIR, 'offers_data.json');
+const DATA_DIR = getDataDir();
+const BACKUP_FILE = resolveDataFilePath('offers_data.json');
 
 export const offerRouter = Router();
 

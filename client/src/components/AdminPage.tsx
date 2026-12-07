@@ -69,6 +69,7 @@ import { useStore, normalizeHomepage4 } from '../context/StoreContext';
 import { CATEGORY_DEFAULT_TAMIL_NAMES } from '../context/LanguageContext';
 import { OffersManager } from './admin/OffersManager';
 import { autoTranslateProductNameToTamil } from '../utils/productUtils';
+import { API_BASE_URL } from '../utils/api';
 
 interface AdminPageProps {
   orders: PlacedOrder[];
@@ -145,13 +146,6 @@ const STANDARD_BADGES = [
   'Combo Offer',
   'Buy 2 Get 1 Free',
 ];
-
-const API_BASE_URL =
-  import.meta.env.VITE_API_URL ||
-  (typeof window !== 'undefined' &&
-    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-    ? 'http://localhost:5000'
-    : '');
 
 export const AdminPage: React.FC<AdminPageProps> = ({
   orders,
@@ -479,22 +473,20 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       }
     });
 
-    // Sync to TiDB Cloud backend
-    if (API_BASE_URL) {
-      try {
-        await fetch(`${API_BASE_URL}/api/products/categories/${editingCategory.id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: updatedCategory.title,
-            slug: updatedCategory.slug,
-            description: updatedCategory.subtitle,
-            image: updatedCategory.image,
-          }),
-        });
-      } catch (err) {
-        console.error('Failed to sync category update to database:', err);
-      }
+    // Sync to backend
+    try {
+      await fetch(`${API_BASE_URL}/api/products/categories/${editingCategory.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: updatedCategory.title,
+          slug: updatedCategory.slug,
+          description: updatedCategory.subtitle,
+          image: updatedCategory.image,
+        }),
+      });
+    } catch (err) {
+      console.error('Failed to sync category update to database:', err);
     }
 
     setEditingCategory(null);

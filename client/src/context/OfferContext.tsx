@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { API_BASE_URL } from '../utils/api';
 
 export interface ActiveOffer {
   code: string;
@@ -129,13 +130,6 @@ export const DEFAULT_OFFERS: ActiveOffer[] = [
     badgeColor: 'bg-amber-700',
   },
 ];
-
-const API_BASE_URL =
-  import.meta.env.VITE_API_URL ||
-  (typeof window !== 'undefined' &&
-  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-    ? 'http://localhost:5000'
-    : '');
 
 interface CartDiscountResult {
   discountAmount: number;

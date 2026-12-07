@@ -26,6 +26,7 @@ import {
 import { useLanguage } from '../context/LanguageContext';
 import { useCMS } from '../context/CMSContext';
 import { useOffers } from '../context/OfferContext';
+import { API_BASE_URL } from '../utils/api';
 
 // ========================================================
 // 1. DATA TYPES & INTERFACES
@@ -311,13 +312,6 @@ export const AVAILABLE_COUPONS: CouponItem[] = [
     ],
   },
 ];
-
-const API_BASE_URL =
-  import.meta.env.VITE_API_URL ||
-  (typeof window !== 'undefined' &&
-  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-    ? 'http://localhost:5000'
-    : '');
 
 interface OffersPageProps {
   onNavigate: (path: string) => void;
