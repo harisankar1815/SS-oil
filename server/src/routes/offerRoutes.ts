@@ -169,8 +169,12 @@ const readBackup = (): OfferRecord[] => {
 
 // Ensure TiDB Table Exists
 let isTableReady = false;
+let initOfferTablePromise: Promise<void> | null = null;
 export async function ensureOfferTableExists(): Promise<void> {
   if (isTableReady) return;
+  if (initOfferTablePromise) return initOfferTablePromise;
+
+  initOfferTablePromise = (async () => {
   try {
     // 1. Create table in TiDB if it doesn't exist
     await prisma.$executeRawUnsafe(`
@@ -276,7 +280,12 @@ export async function ensureOfferTableExists(): Promise<void> {
     if (!fs.existsSync(BACKUP_FILE)) {
       writeBackup(INITIAL_OFFERS);
     }
+  } finally {
+    initOfferTablePromise = null;
   }
+  })();
+
+  return initOfferTablePromise;
 }
 
 // Initialize on module load

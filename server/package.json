@@ -8,6 +8,7 @@
     "build": "node -e \"const fs=require('fs'); if(!process.env.VERCEL && !fs.existsSync('.env') && fs.existsSync('.env.example')) fs.copyFileSync('.env.example','.env');\" && prisma generate && tsc",
     "start": "node dist/index.js",
     "prisma:generate": "prisma generate",
+    "prisma:push": "prisma db push",
     "prisma:migrate": "prisma migrate dev",
     "prisma:studio": "prisma studio",
     "seed": "tsx src/seed.ts"
