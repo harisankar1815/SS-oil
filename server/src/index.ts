@@ -7,6 +7,7 @@ import { newsletterRouter } from './routes/newsletterRoutes.js';
 import { cmsRouter } from './routes/cmsRoutes.js';
 import { offerRouter } from './routes/offerRoutes.js';
 import { inquiryRouter } from './routes/inquiryRoutes.js';
+import { uploadRouter } from './routes/uploadRoutes.js';
 import { prisma } from './config/db.js';
 
 dotenv.config();
@@ -71,6 +72,7 @@ app.use('/api/newsletter', newsletterRouter);
 app.use('/api/cms', cmsRouter);
 app.use('/api/offers', offerRouter);
 app.use('/api/inquiries', inquiryRouter);
+app.use('/api/upload', uploadRouter);
 
 // 404 Route Handler
 app.use((_req: Request, res: Response) => {

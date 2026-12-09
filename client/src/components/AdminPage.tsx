@@ -70,6 +70,7 @@ import { CATEGORY_DEFAULT_TAMIL_NAMES } from '../context/LanguageContext';
 import { OffersManager } from './admin/OffersManager';
 import { autoTranslateProductNameToTamil } from '../utils/productUtils';
 import { API_BASE_URL } from '../utils/api';
+import { uploadImageDataUrl } from '../utils/cloudinaryUpload';
 
 interface AdminPageProps {
   orders: PlacedOrder[];
@@ -318,7 +319,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     });
   };
 
-  // Image Upload helper (FileReader -> Canvas Optimized DataURL)
+  // Image Upload helper (FileReader -> Canvas Optimized DataURL -> Cloudinary if configured)
   const handleImageFileUpload = async (
     e: React.ChangeEvent<HTMLInputElement>,
     setImageCallback: (url: string) => void
@@ -327,8 +328,13 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     if (file) {
       try {
         const optimized = await resizeImageFile(file, 800);
-        setImageCallback(optimized);
-        showToast('Image uploaded and ready! 📸');
+        const uploaded = await uploadImageDataUrl(optimized, 'ss-oil/catalog');
+        setImageCallback(uploaded.url);
+        showToast(
+          uploaded.provider === 'cloudinary'
+            ? 'Image uploaded to Cloudinary! ☁️📸'
+            : 'Image uploaded and ready! 📸'
+        );
       } catch (err) {
         console.error('Image upload error:', err);
         showToast('Failed to load image file. Please try another.');

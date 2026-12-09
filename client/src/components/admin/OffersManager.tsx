@@ -23,6 +23,7 @@ import {
   Info,
   AlertCircle,
 } from 'lucide-react';
+import { uploadImageDataUrl } from '../../utils/cloudinaryUpload';
 
 export interface OfferItem {
   id: string;
@@ -220,11 +221,16 @@ export const OffersManager: React.FC<OffersManagerProps> = ({
       return;
     }
     const reader = new FileReader();
-    reader.onload = (event) => {
+    reader.onload = async (event) => {
       const base64 = event.target?.result as string;
       if (base64) {
-        setFormData((prev) => ({ ...prev, imageUrl: base64 }));
-        onShowToast('Offer banner image uploaded successfully!');
+        const uploaded = await uploadImageDataUrl(base64, 'ss-oil/offers');
+        setFormData((prev) => ({ ...prev, imageUrl: uploaded.url }));
+        onShowToast(
+          uploaded.provider === 'cloudinary'
+            ? 'Offer banner uploaded to Cloudinary!'
+            : 'Offer banner image uploaded successfully!'
+        );
       }
     };
     reader.readAsDataURL(file);
