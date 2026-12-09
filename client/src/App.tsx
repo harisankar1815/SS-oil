@@ -91,7 +91,14 @@ export function App() {
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(() => {
     try {
       const saved = localStorage.getItem('ssoil_user');
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed?.role === 'admin' && parsed?.email?.toLowerCase() !== 'oil@admin.com') {
+          localStorage.removeItem('ssoil_user');
+          return null;
+        }
+        return parsed;
+      }
     } catch (e) {
       // ignore
     }
@@ -456,9 +463,15 @@ export function App() {
   // Dedicated Full-Page Route for /admin (PROTECTED: Unified Single Login Page)
   if (currentPath === '/admin' || currentPath === '/admin/') {
     // If not explicitly unlocked with Admin ID and Password, display the Single Unified LoginPage!
-    if (!isAdminUnlocked || !currentUser || currentUser.role !== 'admin') {
+    if (
+      !isAdminUnlocked ||
+      !currentUser ||
+      currentUser.role !== 'admin' ||
+      currentUser.email?.toLowerCase() !== 'oil@admin.com'
+    ) {
       return (
         <LoginPage
+          initialMode="login"
           onLoginSuccess={(user) => {
             setCurrentUser(user);
             try {

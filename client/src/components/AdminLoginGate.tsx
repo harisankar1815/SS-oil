@@ -38,23 +38,14 @@ export const AdminLoginGate: React.FC<AdminLoginGateProps> = ({
     setIsLoading(true);
 
     setTimeout(() => {
-      const validEmails = [
-        'admin@pureva.com',
-        'admin@ssoil.com',
-        'admin@gmail.com',
-        'admin@oil.com',
-        'admin',
-      ];
-      const validPasswords = ['admin', 'admin123', 'pureva123', 'admin@123'];
-
-      const isEmailValid = validEmails.includes(cleanEmail) || cleanEmail.startsWith('admin');
-      const isPassValid = validPasswords.includes(cleanPass);
+      const isEmailValid = cleanEmail === 'oil@admin.com';
+      const isPassValid = cleanPass === 'admin@123';
 
       if (isEmailValid && isPassValid) {
         const adminUser: UserProfile = {
           id: 'usr_admin',
-          name: 'PureVa Admin',
-          email: cleanEmail.includes('@') ? cleanEmail : 'admin@pureva.com',
+          name: 'SS OIL Admin',
+          email: 'oil@admin.com',
           phone: '1800 425 7764',
           role: 'admin',
           memberTier: 'Platinum Member',

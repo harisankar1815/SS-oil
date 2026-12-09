@@ -200,12 +200,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
         return;
       }
 
-      // Silent Admin Login Bypass Check
-      const adminIds = ['admin', 'admin@ssoil.com', 'admin@pureva.com', 'admin@gmail.com', 'ssoil_admin', 'ssoiladmin'];
-      const adminPasswords = ['admin', 'admin123', 'pureva123', 'admin@123', 'ssoil123', 'ssoil', 'admin2026'];
-
-      if (adminIds.includes(lowerId) || lowerId.startsWith('admin')) {
-        if (adminPasswords.includes(cleanPass)) {
+      // Exclusive Admin Login Check (Only oil@admin.com / admin@123)
+      if (lowerId === 'oil@admin.com') {
+        if (cleanPass === 'admin@123') {
           setIsLoading(true);
           setTimeout(() => {
             try {
@@ -216,7 +213,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             const adminUser: UserProfile = {
               id: 'usr_admin',
               name: 'SS OIL Admin',
-              email: cleanId.includes('@') ? cleanId : 'admin@ssoil.com',
+              email: 'oil@admin.com',
               phone: '1800 425 7764',
               role: 'admin',
               memberTier: 'Platinum Member',
@@ -425,7 +422,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       return;
     }
 
-    // Check if email already registered
+    // Check if email is reserved or already registered
+    if (cleanEmail === 'oil@admin.com') {
+      setErrorMessage(
+        language === 'ta'
+          ? 'இந்த மின்னஞ்சல் முகவரியில் பதிவு செய்ய முடியாது.'
+          : 'This email address is reserved and cannot be registered.'
+      );
+      return;
+    }
+
     const accounts = getRegisteredAccounts();
     const alreadyExists = accounts.some(
       (a) => a.email.toLowerCase() === cleanEmail || a.phone.replace(/\D/g, '') === cleanPhone
