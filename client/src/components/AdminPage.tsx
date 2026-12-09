@@ -1419,6 +1419,24 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           })}
         </nav>
 
+        {/* Sidebar Bottom Logout */}
+        <div className="p-3 sm:p-4 border-t border-white/10 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              setIsMobileMenuOpen(false);
+              if (onLogout) onLogout();
+              else if (onBackToStore) onBackToStore();
+              else window.location.href = '/';
+            }}
+            className="w-full px-3 py-2.5 sm:px-3.5 rounded-xl text-xs font-bold text-red-200 hover:text-white bg-red-500/15 hover:bg-red-600/80 border border-red-400/20 transition-all flex items-center gap-2.5 sm:gap-3 cursor-pointer"
+            title="Sign out of Admin Portal"
+          >
+            <LogOut className="w-4 h-4 shrink-0" />
+            <span>Logout</span>
+          </button>
+        </div>
+
       </aside>
 
       {/* ============================================================ */}
@@ -1463,7 +1481,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               <span className="w-2 h-2 rounded-full bg-red-500 absolute top-1.5 right-1.5 ring-2 ring-white" />
             </button>
 
-            {/* Admin Avatar Pill & Quick Logout */}
+            {/* Admin Avatar Pill */}
             <div className="flex items-center gap-2.5 pl-2 border-l border-stone-200">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-full bg-[#132c19] text-white flex items-center justify-center font-bold text-xs shadow-xs">
@@ -1474,18 +1492,6 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   <div className="text-[10px] text-stone-400">Super Admin</div>
                 </div>
               </div>
-              <button
-                onClick={() => {
-                  if (onLogout) onLogout();
-                  else if (onBackToStore) onBackToStore();
-                  else window.location.href = '/';
-                }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition-all cursor-pointer shadow-2xs"
-                title="Sign out of Admin Portal"
-              >
-                <LogOut className="w-3.5 h-3.5 shrink-0" />
-                <span className="hidden sm:inline">Logout</span>
-              </button>
             </div>
           </div>
         </header>
