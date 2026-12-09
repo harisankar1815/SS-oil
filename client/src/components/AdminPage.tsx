@@ -583,9 +583,17 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     showToast(`Category "${newCategory.title}" created successfully! 🏷️`);
   };
 
+  type PendingDeleteTarget =
+    | { type: 'product'; id: string; name: string }
+    | { type: 'category'; id: string; name: string }
+    | { type: 'all-products'; count: number }
+    | null;
+  const [pendingDelete, setPendingDelete] = useState<PendingDeleteTarget>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
   const handleDeleteCategory = (catId: string) => {
     const catToDelete = categoriesList.find((c) => c.id === catId || c.slug === catId);
-    setDeleteConfirm({
+    setPendingDelete({
       type: 'category',
       id: catId,
       name: catToDelete?.title || 'Selected Category',
@@ -905,17 +913,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     setter(cleaned === '' || Number.isNaN(num) || num <= 0 ? '' : num);
   };
 
-  type DeleteConfirmTarget =
-    | { type: 'product'; id: string; name: string }
-    | { type: 'category'; id: string; name: string }
-    | { type: 'all-products'; count: number };
-
-  const [deleteConfirm, setDeleteConfirm] = useState<DeleteConfirmTarget | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
-
   const handleDeleteProduct = (productId: string) => {
     const prodToDelete = productsList.find((p) => p.id === productId);
-    setDeleteConfirm({
+    setPendingDelete({
       type: 'product',
       id: productId,
       name: prodToDelete?.name || 'Selected Product',
@@ -924,44 +924,38 @@ export const AdminPage: React.FC<AdminPageProps> = ({
 
   const handleDeleteAllProducts = () => {
     if (productsList.length === 0) return;
-    setDeleteConfirm({
+    setPendingDelete({
       type: 'all-products',
       count: productsList.length,
     });
   };
 
   const handleConfirmDelete = async () => {
-    if (!deleteConfirm || isDeleting) return;
+    if (!pendingDelete || isDeleting) return;
     setIsDeleting(true);
     try {
-      if (deleteConfirm.type === 'product') {
-        await contextDeleteProduct(deleteConfirm.id);
-        showToast(`Product "${deleteConfirm.name}" deleted.`);
-      } else if (deleteConfirm.type === 'category') {
-        const catToDelete = categoriesList.find(
-          (c) => c.id === deleteConfirm.id || c.slug === deleteConfirm.id
-        );
-        await contextDeleteCategory(deleteConfirm.id);
+      if (pendingDelete.type === 'category') {
+        const catId = pendingDelete.id;
+        const catToDelete = categoriesList.find((c) => c.id === catId || c.slug === catId);
+        await contextDeleteCategory(catId);
 
-        const remainingCats = categoriesList.filter(
-          (c) => c.id !== deleteConfirm.id && c.slug !== deleteConfirm.id
-        );
+        const remainingCats = categoriesList.filter((c) => c.id !== catId && c.slug !== catId);
         if (catToDelete && newProdCategory === catToDelete.slug) {
           setNewProdCategory(remainingCats[0]?.slug || '');
         }
-        if (
-          catToDelete &&
-          viewingCategory &&
-          (viewingCategory.id === catToDelete.id || viewingCategory.slug === catToDelete.slug)
-        ) {
+        if (catToDelete && viewingCategory && (viewingCategory.id === catToDelete.id || viewingCategory.slug === catToDelete.slug)) {
           setViewingCategory(null);
         }
-        showToast(`Category "${deleteConfirm.name}" deleted.`);
-      } else if (deleteConfirm.type === 'all-products') {
+
+        showToast(`Category "${pendingDelete.name}" deleted.`);
+      } else if (pendingDelete.type === 'product') {
+        await contextDeleteProduct(pendingDelete.id);
+        showToast(`Product "${pendingDelete.name}" deleted.`);
+      } else if (pendingDelete.type === 'all-products') {
         await contextDeleteAllProducts();
         showToast('All products deleted from catalog.');
       }
-      setDeleteConfirm(null);
+      setPendingDelete(null);
     } finally {
       setIsDeleting(false);
     }
@@ -4089,72 +4083,55 @@ export const AdminPage: React.FC<AdminPageProps> = ({
 
           {/* EDIT BOTTLE MODAL */}
 
-          {/* ============================================================ */}
-          {/* DELETE CONFIRMATION POPUP MODAL                              */}
-          {/* ============================================================ */}
-          {deleteConfirm && (
+          {/* DELETE CONFIRMATION POPUP MODAL (YES / NO) */}
+          {pendingDelete && (
             <div
-              onClick={() => !isDeleting && setDeleteConfirm(null)}
-              className="fixed inset-0 z-[80] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn"
+              onClick={() => {
+                if (!isDeleting) setPendingDelete(null);
+              }}
+              className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
             >
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="bg-white w-full max-w-md rounded-3xl p-6 sm:p-7 border border-stone-200 shadow-2xl space-y-5"
+                className="bg-white w-full max-w-md rounded-3xl p-6 border border-stone-200 shadow-2xl space-y-5 animate-fadeIn"
               >
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-red-50 border border-red-200 text-red-600 flex items-center justify-center shrink-0">
-                    <Trash2 className="w-6 h-6" />
+                  <div className="w-11 h-11 rounded-2xl bg-red-50 border border-red-200 text-red-600 flex items-center justify-center shrink-0">
+                    <Trash2 className="w-5 h-5" />
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-serif font-black text-lg text-stone-900">
-                      {deleteConfirm.type === 'category'
+                  <div className="space-y-1">
+                    <h3 className="font-serif font-bold text-lg text-stone-900">
+                      {pendingDelete.type === 'category'
                         ? 'Delete Category?'
-                        : deleteConfirm.type === 'all-products'
-                        ? 'Delete All Products?'
-                        : 'Delete Product?'}
+                        : pendingDelete.type === 'all-products'
+                          ? 'Delete All Products?'
+                          : 'Delete Product?'}
                     </h3>
-                    <p className="text-xs sm:text-sm text-stone-600 mt-1 leading-relaxed">
-                      {deleteConfirm.type === 'all-products' ? (
-                        <>
-                          Are you sure you want to permanently delete all{' '}
-                          <span className="font-bold text-stone-900">{deleteConfirm.count} products</span>?
-                        </>
-                      ) : (
-                        <>
-                          Are you sure you want to delete{' '}
-                          <span className="font-bold text-stone-900">"{deleteConfirm.name}"</span>? This action cannot be undone.
-                        </>
-                      )}
+                    <p className="text-xs text-stone-600 leading-relaxed">
+                      {pendingDelete.type === 'all-products'
+                        ? `Are you sure you want to delete all ${pendingDelete.count} products from your store? This action cannot be undone.`
+                        : `Are you sure you want to delete "${pendingDelete.name}"?`}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    disabled={isDeleting}
-                    onClick={() => setDeleteConfirm(null)}
-                    className="p-1.5 rounded-xl text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors cursor-pointer"
-                    aria-label="Close popup"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
                 </div>
 
-                <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-stone-100">
+                <div className="flex items-center gap-3 pt-1">
                   <button
                     type="button"
                     disabled={isDeleting}
-                    onClick={() => setDeleteConfirm(null)}
-                    className="px-4 py-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 text-xs font-bold transition-all cursor-pointer"
+                    onClick={() => setPendingDelete(null)}
+                    className="flex-1 py-2.5 px-4 rounded-xl border border-stone-300 bg-stone-50 hover:bg-stone-100 text-stone-800 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
                   >
-                    Cancel
+                    No
                   </button>
                   <button
                     type="button"
                     disabled={isDeleting}
                     onClick={handleConfirmDelete}
-                    className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm cursor-pointer"
+                    className="flex-1 py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-2 shadow-xs disabled:opacity-50"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
-                    <span>{isDeleting ? 'Deleting...' : 'Yes, Delete'}</span>
+                    <span>{isDeleting ? 'Deleting...' : 'Yes'}</span>
                   </button>
                 </div>
               </div>
