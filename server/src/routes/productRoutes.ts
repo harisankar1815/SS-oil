@@ -305,6 +305,7 @@ productRouter.put('/:id', async (req: Request, res: Response) => {
       inStock,
       featured,
       categoryId,
+      categorySlug,
       packSizes,
     } = req.body;
 
@@ -369,6 +370,12 @@ productRouter.put('/:id', async (req: Request, res: Response) => {
         ? Math.round(((Number(originalPrice) - Number(price)) / Number(originalPrice)) * 100)
         : existing ? existing.discountPercent : 0;
 
+    let resolvedCategoryId = categoryId;
+    if (!resolvedCategoryId && categorySlug) {
+      const cat = await prisma.category.findUnique({ where: { slug: categorySlug } }).catch(() => null);
+      if (cat) resolvedCategoryId = cat.id;
+    }
+
     if (existing) {
       // If packSizes provided, update them
       if (packSizes && Array.isArray(packSizes)) {
@@ -401,7 +408,7 @@ productRouter.put('/:id', async (req: Request, res: Response) => {
           extractionMethod: extractionMethod !== undefined ? extractionMethod : existing.extractionMethod,
           inStock: inStock !== undefined ? Boolean(inStock) : existing.inStock,
           featured: featured !== undefined ? Boolean(featured) : existing.featured,
-          categoryId: categoryId !== undefined ? categoryId : existing.categoryId,
+          categoryId: resolvedCategoryId !== undefined ? resolvedCategoryId : existing.categoryId,
         },
         include: {
           category: true,

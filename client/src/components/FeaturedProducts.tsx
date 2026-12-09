@@ -56,43 +56,22 @@ export const FeaturedProducts: React.FC<FeaturedProductsProps> = ({
   };
 
   const regularSourceProducts = useMemo(() => {
-    const nonCombos = sourceProducts.filter((p) => !isComboProduct(p));
-    const seen = new Set<string>();
-    return nonCombos.filter((p) => {
-      const name = (p.name || '').toLowerCase();
-      let key = '';
-      if (name.includes('groundnut') || name.includes('peanut')) key = 'groundnut-oil';
-      else if (name.includes('sesame') || name.includes('gingelly')) key = 'sesame-oil';
-      else if (name.includes('coconut')) key = 'coconut-oil';
-      else if (name.includes('sunflower')) key = 'sunflower-oil';
-      else if (name.includes('rice bran') || name.includes('ricebran')) key = 'ricebran-oil';
-      else if (name.includes('mustard')) key = 'mustard-oil';
-      else if (name.includes('pooja') || name.includes('lamp') || name.includes('deepam')) key = 'pooja-special';
-      else if (name.includes('ghee')) key = 'a2-desi-ghee';
-      else if (name.includes('jaggery') || name.includes('karupatti')) key = 'palm-jaggery-special';
-      else if (name.includes('cooking') || name.includes('everyday')) key = 'everyday-cooking-oil';
-      else key = p.id;
-
-      if (seen.has(key)) return false;
-      seen.add(key);
+    const seenIds = new Set<string>();
+    return sourceProducts.filter((p) => {
+      if (!p || !p.id || isComboProduct(p)) return false;
+      if (seenIds.has(p.id)) return false;
+      seenIds.add(p.id);
       return true;
     });
   }, [sourceProducts]);
 
-  // Exact 4 best-selling products matching ShopPage.tsx Section 5
-  const bestSellingProducts = useMemo(() => {
-    return regularSourceProducts
-      .filter((p) => (p.rating && p.rating >= 4.9) || p.badge === 'Bestseller' || p.featured)
-      .slice(0, 4);
-  }, [regularSourceProducts]);
-
   const displayedProducts = useMemo(() => {
     if (selectedCategory && selectedCategory !== 'all') {
-      const filtered = sourceProducts.filter((p) => p.category === selectedCategory);
+      const filtered = regularSourceProducts.filter((p) => p.category === selectedCategory);
       return maxProducts ? filtered.slice(0, maxProducts) : filtered;
     }
-    return bestSellingProducts;
-  }, [selectedCategory, sourceProducts, maxProducts, bestSellingProducts]);
+    return maxProducts ? regularSourceProducts.slice(0, maxProducts) : regularSourceProducts;
+  }, [selectedCategory, regularSourceProducts, maxProducts]);
 
   const formatPack = (pack?: string, lang?: string) => {
     if (!pack) return lang === 'ta' ? '1 லிட்டர் பாட்டில்' : '1 Litre Bottle';

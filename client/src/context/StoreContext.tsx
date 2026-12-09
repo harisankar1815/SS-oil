@@ -49,16 +49,7 @@ export const getProductKey = (p: Product): string => {
 
 export const getCategoryKey = (c: Category): string => {
   if (!c) return '';
-  const s = `${c.id || ''} ${c.slug || ''} ${c.title || ''}`.toLowerCase();
-  if (s.includes('groundnut') || s.includes('கடலை')) return 'cat_groundnut';
-  if (s.includes('sesame') || s.includes('நல்லெண்ணெய்') || s.includes('gingelly')) return 'cat_sesame';
-  if (s.includes('coconut') || s.includes('தேங்காய்')) return 'cat_coconut';
-  if (s.includes('mustard') || s.includes('கடுகு')) return 'cat_mustard';
-  if (s.includes('cooking') || s.includes('சமையல்')) return 'cat_cooking';
-  if (s.includes('pooja') || s.includes('deepam') || s.includes('தீப')) return 'cat_pooja';
-  if (s.includes('ghee') || s.includes('நெய்')) return 'cat_ghee';
-  if (s.includes('jaggery') || s.includes('karupatti') || s.includes('கருப்பட்டி')) return 'cat_jaggery';
-  return c.slug || c.id || c.title.toLowerCase().trim();
+  return (c.slug || c.id || c.title || '').toLowerCase().trim();
 };
 
 export const normalizeHomepage4 = (configuredIds: string[] | undefined, allProds: Product[]): Product[] => {
@@ -163,9 +154,9 @@ const mergeProducts = (base: Product[], ...sources: (Product[] | undefined | nul
         tamilName: (p.tamilName && /[\u0B80-\u0BFF]/.test(p.tamilName)) ? p.tamilName : undefined,
       };
 
-      // Self-heal category if mismatched or generic
+      // Infer category only when missing
       const lowerName = (sanitized.name || '').toLowerCase();
-      if (!sanitized.category || sanitized.category === 'cooking-oil' || sanitized.category === 'combo-offers') {
+      if (!sanitized.category) {
         if (lowerName.includes('mustard')) sanitized.category = 'mustard-oil';
         else if (lowerName.includes('sunflower')) sanitized.category = 'sunflower-oil';
         else if (lowerName.includes('rice bran') || lowerName.includes('ricebran')) sanitized.category = 'ricebran-oil';
@@ -175,6 +166,7 @@ const mergeProducts = (base: Product[], ...sources: (Product[] | undefined | nul
         else if ((lowerName.includes('sesame') || lowerName.includes('gingelly')) && !lowerName.includes('combo') && !lowerName.includes('value pack') && !lowerName.includes('b2g1')) sanitized.category = 'sesame-oil';
         else if (lowerName.includes('groundnut') && !lowerName.includes('combo')) sanitized.category = 'groundnut-oil';
         else if (lowerName.includes('coconut') && !lowerName.includes('combo')) sanitized.category = 'coconut-oil';
+        else sanitized.category = 'cooking-oil';
       }
 
       // Self-heal: If a product's name or tagline has a raw internal technical key string
@@ -306,14 +298,17 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return PRODUCTS_DATA.filter((p) => !deletedIds.includes(p.id) && !(p.slug && deletedIds.includes(p.slug)));
   });
 
-  // 3. Categories State (Sync with localStorage 'ssoil_categories' and CATEGORIES_DATA, excluding deleted categories)
+  // 3. Categories State (Respects saved state including deletions; falls back to CATEGORIES_DATA only when unsaved)
   const [categories, setCategories] = useState<Category[]>(() => {
+    const deletedCatIds = getDeletedCategoryIds();
     try {
       const saved = localStorage.getItem('ssoil_categories');
-      if (saved) {
+      if (saved !== null) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
-          return mergeCategories(CATEGORIES_DATA, parsed);
+          return parsed.filter(
+            (c) => c && (c.id || c.slug) && !deletedCatIds.includes(c.id) && !(c.slug && deletedCatIds.includes(c.slug))
+          );
         }
       }
     } catch (e) {
@@ -489,13 +484,27 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               };
             });
 
-          let localSavedCats: Category[] = [];
+          // Preserve only locally-created offline categories that have not been deleted
+          let offlineLocalCats: Category[] = [];
           try {
             const saved = localStorage.getItem('ssoil_categories');
-            if (saved) localSavedCats = JSON.parse(saved);
+            if (saved) {
+              const parsedLocal: Category[] = JSON.parse(saved);
+              if (Array.isArray(parsedLocal)) {
+                offlineLocalCats = parsedLocal.filter(
+                  (c) =>
+                    c &&
+                    c.id &&
+                    c.id.startsWith('cat-') &&
+                    !deletedCatIds.includes(c.id) &&
+                    !(c.slug && deletedCatIds.includes(c.slug)) &&
+                    !mappedCats.some((mc) => mc.id === c.id || mc.slug === c.slug)
+                );
+              }
+            }
           } catch {}
 
-          const finalCats = mergeCategories(CATEGORIES_DATA, mappedCats, localSavedCats);
+          const finalCats = mergeCategories(mappedCats, offlineLocalCats);
           setCategories(finalCats);
           localStorage.setItem('ssoil_categories', JSON.stringify(finalCats));
         }
@@ -678,10 +687,15 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const handleCategoriesStorageChange = () => {
       try {
         const saved = localStorage.getItem('ssoil_categories');
-        if (saved) {
+        if (saved !== null) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed)) {
-            setCategories(mergeCategories(CATEGORIES_DATA, parsed));
+            const deletedCatIds = getDeletedCategoryIds();
+            setCategories(
+              parsed.filter(
+                (c) => c && (c.id || c.slug) && !deletedCatIds.includes(c.id) && !(c.slug && deletedCatIds.includes(c.slug))
+              )
+            );
           }
         }
       } catch (e) {}
@@ -756,6 +770,13 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           extractionMethod: updatedProduct.extractionMethod,
           inStock: updatedProduct.inStock,
           featured: updatedProduct.featured,
+          categorySlug: updatedProduct.category,
+          packSizes: updatedProduct.packSizes?.map((ps) => ({
+            packSize: ps,
+            price: updatedProduct.price,
+            originalPrice: updatedProduct.originalPrice,
+            inStock: updatedProduct.inStock,
+          })),
         }),
       });
     } catch (e) {

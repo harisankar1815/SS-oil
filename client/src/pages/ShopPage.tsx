@@ -23,6 +23,7 @@ import {
   CATEGORY_DEFAULT_TAMIL_NAMES,
 } from '../context/LanguageContext';
 import { useStore } from '../context/StoreContext';
+import { resolveProductImage } from '../utils/productUtils';
 import { useCMS } from '../context/CMSContext';
 import { useOffers } from '../context/OfferContext';
 import { getFavorites, toggleFavorite } from '../utils/favorites';
@@ -132,24 +133,6 @@ export const ShopPage: React.FC<ShopPageProps> = ({
     return badge;
   };
 
-  const resolveProductImage = (product: Product): string => {
-    const img = product.image || '';
-    if (img.startsWith('/products/')) return img;
-    const name = (product.name || '').toLowerCase();
-    const slug = (product.category || '').toLowerCase();
-    if (name.includes('groundnut') || slug.includes('groundnut')) return '/products/groundnut_oil.jpg?v=ssoil';
-    if (name.includes('sesame') || name.includes('gingelly') || slug.includes('sesame'))
-      return '/products/sesame_oil.jpg?v=ssoil';
-    if (name.includes('coconut') || slug.includes('coconut')) return '/products/coconut_oil.jpg?v=ssoil';
-    if (name.includes('sunflower') || slug.includes('sunflower')) return '/products/sunflower_oil.jpg?v=ssoil';
-    if (name.includes('rice bran') || slug.includes('ricebran')) return '/products/rice_bran_oil.jpg?v=ssoil';
-    if (name.includes('mustard') || slug.includes('mustard')) return '/products/mustard_oil.jpg?v=ssoil';
-    if (name.includes('pooja') || name.includes('lamp') || name.includes('deepam') || slug.includes('pooja'))
-      return '/products/lamp_oil.jpg?v=ssoil';
-    if (name.includes('cooking') || slug.includes('cooking')) return '/products/sunflower_oil.jpg?v=ssoil';
-    return img || '/products/sesame_oil.jpg?v=ssoil';
-  };
-
   const handleSelectLiterAndBuy = (product: Product, pack: string, qty = 1) => {
     onAddToCart(product, pack, qty);
     setBuyingProductId(null);
@@ -182,28 +165,13 @@ export const ShopPage: React.FC<ShopPageProps> = ({
     );
   };
 
-  // Regular individual oils for products grid (excluding any legacy combo badges, strictly deduplicated)
+  // Regular individual oils for products grid (matches Admin catalog 1:1, excluding combo deals)
   const regularSourceProducts = useMemo(() => {
-    const nonCombos = sourceProducts.filter((p) => !isComboProduct(p));
-    const seen = new Set<string>();
-    return nonCombos.filter((p) => {
-      const name = (p.name || '').toLowerCase();
-      let key = '';
-      if (name.includes('groundnut') || name.includes('peanut')) key = 'groundnut-oil';
-      else if (name.includes('sesame') || name.includes('gingelly')) key = 'sesame-oil';
-      else if (name.includes('coconut')) key = 'coconut-oil';
-      else if (name.includes('sunflower')) key = 'sunflower-oil';
-      else if (name.includes('rice bran') || name.includes('ricebran')) key = 'ricebran-oil';
-      else if (name.includes('mustard')) key = 'mustard-oil';
-      else if (name.includes('pooja') || name.includes('deepam')) key = 'pooja-special';
-      else if (name.includes('ghee')) key = 'a2-desi-ghee';
-      else if (name.includes('jaggery') || name.includes('karupatti')) key = 'palm-jaggery-special';
-      else if (name.includes('everyday') || name.includes('gold everyday')) key = 'everyday-cooking-oil';
-      else if (name.includes('gold winner')) key = 'gold-winner-oil';
-      else key = name.replace(/[^a-z0-9]/g, '') || p.id;
-
-      if (seen.has(key)) return false;
-      seen.add(key);
+    const seenIds = new Set<string>();
+    return sourceProducts.filter((p) => {
+      if (!p || !p.id || isComboProduct(p)) return false;
+      if (seenIds.has(p.id)) return false;
+      seenIds.add(p.id);
       return true;
     });
   }, [sourceProducts]);

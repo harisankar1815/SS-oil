@@ -6,8 +6,14 @@ export const resolveProductImage = (product: any): string => {
   if (!product) return '/products/sesame_oil.jpg?v=ssoil';
   const img = product.image || '';
 
-  // If already pointing to an authentic local /products/ packshot, keep it
-  if (typeof img === 'string' && (img.startsWith('/products/') || img.startsWith('data:') || img.startsWith('blob:'))) {
+  // Keep authentic local packshots, data URLs, blob URLs, and uploaded Cloudinary/remote URLs
+  if (
+    typeof img === 'string' &&
+    (img.startsWith('/products/') ||
+      img.startsWith('data:') ||
+      img.startsWith('blob:') ||
+      ((img.startsWith('https://') || img.startsWith('http://')) && !img.includes('unsplash.com')))
+  ) {
     return img;
   }
 
