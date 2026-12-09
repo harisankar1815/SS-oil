@@ -51,11 +51,8 @@ export const CategoryCircles: React.FC<CategoryCirclesProps> = ({
           style={{ animationDuration }}
         >
           {marqueeBottles.map((bottle, idx) => {
-            const rawDisplayName =
+            const displayName =
               language === 'ta' && bottle.tamilName ? bottle.tamilName : bottle.name;
-            const displayName = rawDisplayName.startsWith('SS OIL')
-              ? rawDisplayName
-              : `SS OIL ${rawDisplayName.replace(/^SS\s+/i, '')}`;
 
             return (
               <div

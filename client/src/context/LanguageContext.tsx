@@ -830,17 +830,11 @@ export const getLocalizedProductName = (
     product.name.includes('prod-');
 
   const resolvedCleanName = isCorruptedName
-    ? (product.categoryName || 'SS OIL Mara Chekku Pure Oil')
+    ? (product.categoryName || 'Mara Chekku Pure Oil')
     : product.name;
 
-  const brandPrefixedName = resolvedCleanName.startsWith('SS OIL')
-    ? resolvedCleanName
-    : resolvedCleanName.startsWith('SS ')
-    ? `SS OIL ${resolvedCleanName.slice(3)}`
-    : `SS OIL ${resolvedCleanName}`;
-
   if (language === 'ta') {
-    const formatTa = (txt: string) => (txt.startsWith('SS OIL') ? txt : `SS OIL ${txt}`);
+    const formatTa = (txt: string) => txt;
 
     // 1. If explicit tamilName has valid Tamil characters (not English text or copy of name)
     if (product.tamilName && TAMIL_SCRIPT_REGEX.test(product.tamilName)) {
@@ -895,7 +889,7 @@ export const getLocalizedProductName = (
     return formatTa('மரச்செக்கு தூய எண்ணெய்');
   }
 
-  return brandPrefixedName;
+  return resolvedCleanName;
 };
 
 export const getLocalizedProductTagline = (
