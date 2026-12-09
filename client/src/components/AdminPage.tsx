@@ -1419,8 +1419,18 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           })}
         </nav>
 
-        {/* Sidebar Bottom Logout */}
-        <div className="p-3 sm:p-4 border-t border-white/10 shrink-0">
+        {/* Sidebar Bottom Admin Profile & Logout */}
+        <div className="p-3 sm:p-4 border-t border-white/10 shrink-0 space-y-2.5">
+          <div className="flex items-center gap-2.5 px-2 py-1.5 rounded-xl bg-white/5 border border-white/10">
+            <div className="w-8 h-8 rounded-full bg-[#1e7e34] text-white flex items-center justify-center font-bold text-xs shadow-xs shrink-0">
+              A
+            </div>
+            <div className="text-left min-w-0">
+              <div className="text-xs font-bold text-white leading-tight truncate">Admin</div>
+              <div className="text-[10px] text-emerald-300/80 truncate">Super Admin</div>
+            </div>
+          </div>
+
           <button
             type="button"
             onClick={() => {
@@ -1470,7 +1480,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             </div>
           </div>
 
-          {/* Right: Notifications & Admin Profile */}
+          {/* Right: Notifications */}
           <div className="flex items-center gap-2 sm:gap-4 shrink-0">
             <button
               onClick={() => showToast('You have 3 new notifications')}
@@ -1480,19 +1490,6 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               <Bell className="w-5 h-5" />
               <span className="w-2 h-2 rounded-full bg-red-500 absolute top-1.5 right-1.5 ring-2 ring-white" />
             </button>
-
-            {/* Admin Avatar Pill */}
-            <div className="flex items-center gap-2.5 pl-2 border-l border-stone-200">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-[#132c19] text-white flex items-center justify-center font-bold text-xs shadow-xs">
-                  A
-                </div>
-                <div className="hidden sm:block text-left">
-                  <div className="text-xs font-bold text-stone-800 leading-tight">Admin</div>
-                  <div className="text-[10px] text-stone-400">Super Admin</div>
-                </div>
-              </div>
-            </div>
           </div>
         </header>
 
