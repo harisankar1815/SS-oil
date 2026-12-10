@@ -3,7 +3,7 @@ import { Product, Category, Testimonial, FeatureBlock, FlagshipHeroOil, CraftSta
 export const FLAGSHIP_HERO_OILS: FlagshipHeroOil[] = [
   {
     id: 'ss-sesame-1000',
-    name: 'SS Wood-Pressed Gingelly (Sesame) Oil',
+    name: 'Wood-Pressed Gingelly (Sesame) Oil',
     botanicalSource: 'Sun-Drenched Black Sesame & Palm Jaggery',
     tagline: 'Authentic Gingelly Infused with Pure Karupatti (Palm Jaggery)',
     highlightBadge: 'Signature Vaagai Heritage Press',
@@ -21,7 +21,7 @@ export const FLAGSHIP_HERO_OILS: FlagshipHeroOil[] = [
   },
   {
     id: 'ss-coconut-1000',
-    name: 'SS Pure Cold-Pressed Virgin Coconut Oil',
+    name: 'Pure Cold-Pressed Virgin Coconut Oil',
     botanicalSource: 'Sulphur-Free Sun-Dried Coastal Copra',
     tagline: 'Crystal-Pure Raw Copra Oil Loaded with 64% Lauric Acid',
     highlightBadge: 'Sulphur-Free Sun-Dried Kernels',
@@ -39,7 +39,7 @@ export const FLAGSHIP_HERO_OILS: FlagshipHeroOil[] = [
   },
   {
     id: 'ss-cooking-daily-1000',
-    name: 'SS OIL Everyday Pure Cooking Oil',
+    name: 'Everyday Pure Cooking Oil',
     botanicalSource: 'Cold Micro-Filtration Culinary Extract',
     tagline: 'Light, Balanced & Nutrient-Rich Oil for Modern Kitchens',
     highlightBadge: 'Multi-Filtration Cold Extract',
@@ -265,7 +265,7 @@ export const CATEGORIES_DATA: Category[] = [
 export const PRODUCTS_DATA: Product[] = [
   {
     id: 'ss-sesame-1000',
-    name: 'SS OIL Premium Wood-Pressed Sesame Oil',
+    name: 'Premium Wood-Pressed Sesame Oil',
     tagline: 'Gingelly Oil slow-pressed with Natural Palm Jaggery',
     category: 'sesame-oil',
     categoryName: 'Sesame Oil',
@@ -305,7 +305,7 @@ export const PRODUCTS_DATA: Product[] = [
   },
   {
     id: 'ss-coconut-1000',
-    name: 'SS OIL Pure Cold-Pressed Coconut Oil',
+    name: 'Pure Cold-Pressed Coconut Oil',
     tagline: 'Raw Extra-Virgin Oil from Sulphur-Free Sun-Dried Copra',
     category: 'coconut-oil',
     categoryName: 'Coconut Oil',
@@ -345,7 +345,7 @@ export const PRODUCTS_DATA: Product[] = [
   },
   {
     id: 'ss-cooking-daily-1000',
-    name: 'SS OIL Everyday Pure Cooking Oil',
+    name: 'Everyday Pure Cooking Oil',
     tagline: 'Light, Balanced & Nutrient-Rich Oil for Modern Kitchens',
     category: 'cooking-oil',
     categoryName: 'Cooking Oil',
@@ -385,7 +385,7 @@ export const PRODUCTS_DATA: Product[] = [
   },
   {
     id: 'ss-groundnut-1000',
-    name: 'SS OIL Mara Chekku Groundnut Oil',
+    name: 'Mara Chekku Groundnut Oil',
     tagline: 'Traditional Wood-Pressed Groundnut Oil with Rich Nutty Aroma',
     category: 'groundnut-oil',
     categoryName: 'Groundnut Oil',
@@ -425,7 +425,7 @@ export const PRODUCTS_DATA: Product[] = [
   },
   {
     id: 'ss-sunflower-1000',
-    name: 'SS OIL Pure Light Sunflower Oil',
+    name: 'Pure Light Sunflower Oil',
     tagline: 'Light, Pure & Vitamin E Enriched for Modern Health',
     category: 'sunflower-oil',
     categoryName: 'Sunflower Oil',
@@ -465,7 +465,7 @@ export const PRODUCTS_DATA: Product[] = [
   },
   {
     id: 'ss-ricebran-1000',
-    name: 'SS OIL Heart-Care Pure Rice Bran Oil',
+    name: 'Heart-Care Pure Rice Bran Oil',
     tagline: 'Physically Refined with 10,000+ ppm Natural Gamma Oryzanol',
     category: 'ricebran-oil',
     categoryName: 'Rice Bran Oil',
@@ -505,7 +505,7 @@ export const PRODUCTS_DATA: Product[] = [
   },
   {
     id: 'ss-mustard-1000',
-    name: 'SS OIL Cold Pressed Mustard Oil',
+    name: 'Cold Pressed Mustard Oil',
     tagline: 'Pure Raw Mustard Oil slow-pressed from select seeds',
     category: 'mustard-oil',
     categoryName: 'Mustard Oil',
@@ -545,7 +545,7 @@ export const PRODUCTS_DATA: Product[] = [
   },
   {
     id: 'ss-deepam-1000',
-    name: 'SS OIL Pancha Deepam Pooja Lamp Oil',
+    name: 'Pancha Deepam Pooja Lamp Oil',
     tagline: 'Sacred 5-Oil Blend Infused with Sugandha Herbs for Divine Peace',
     category: 'pooja-special',
     categoryName: 'Pooja Deepam Oil',
@@ -585,7 +585,7 @@ export const PRODUCTS_DATA: Product[] = [
   },
   {
     id: 'ss-ghee-500',
-    name: 'SS A2 Cultured Desi Cow Ghee',
+    name: 'A2 Cultured Desi Cow Ghee',
     tagline: 'Traditional Bilona Method from Native Bos Indicus Cow Milk',
     category: 'a2-desi-ghee',
     categoryName: 'A2 Cow Ghee',
@@ -625,7 +625,7 @@ export const PRODUCTS_DATA: Product[] = [
   },
   {
     id: 'ss-jaggery-500',
-    name: 'SS Pure Native Palm Jaggery (Karupatti)',
+    name: 'Pure Native Palm Jaggery (Karupatti)',
     tagline: 'Traditional Unrefined Palm Nectar Block Packed with Natural Iron',
     category: 'palm-jaggery-special',
     categoryName: 'Palm Jaggery',
@@ -665,7 +665,7 @@ export const PRODUCTS_DATA: Product[] = [
   },
   {
     id: 'ss-heritage-trio-combo',
-    name: 'SS Mara Chekku Heritage Trio Combo (Sesame + Groundnut + Coconut)',
+    name: 'Mara Chekku Heritage Trio Combo (Sesame + Groundnut + Coconut)',
     tamilName: 'மரச்செக்கு ஹெரிட்டேஜ் காம்போ (நல்லெண்ணெய் + கடலை + தேங்காய்)',
     tagline: '1L Sesame Oil + 1L Groundnut Oil + 1L Pure Coconut Oil in a celebratory box',
     category: 'combo-offers',
@@ -706,7 +706,7 @@ export const PRODUCTS_DATA: Product[] = [
   },
   {
     id: 'ss-b2g1-combo',
-    name: 'SS Buy 2 Get 1 Free Deal (2L Sesame Oil + 1L Coconut Oil Free)',
+    name: 'Buy 2 Get 1 Free Deal (2L Sesame Oil + 1L Coconut Oil Free)',
     tamilName: '2 வாங்கினால் 1 இலவசம் (2L நல்லெண்ணெய் + 1L தேங்காய் எண்ணெய் இலவசம்)',
     tagline: 'Buy 2 Litres Mara Chekku Sesame Oil and get 1 Litre Pure Coconut Oil 100% FREE',
     category: 'combo-offers',

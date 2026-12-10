@@ -171,7 +171,7 @@ const mergeProducts = (base: Product[], ...sources: (Product[] | undefined | nul
 
       // Self-heal: If a product's name or tagline has a raw internal technical key string
       if (sanitized.name && (sanitized.name.startsWith('prod.') || sanitized.name.includes('.name') || (sanitized.name.startsWith('prod-') && !sanitized.name.includes(' ')))) {
-        sanitized.name = sanitized.categoryName || 'SS Mara Chekku Pure Oil';
+        sanitized.name = sanitized.categoryName || 'Mara Chekku Pure Oil';
       }
       if (sanitized.tagline && (sanitized.tagline.startsWith('prod.') || sanitized.tagline.includes('.tagline') || (sanitized.tagline.startsWith('prod-') && !sanitized.tagline.includes(' ')))) {
         sanitized.tagline = '100% Traditional Mara Chekku Pure Extraction';
@@ -287,9 +287,15 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (saved !== null) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
-          return parsed.filter(
-            (p) => p && p.id && !deletedIds.includes(p.id) && !(p.slug && deletedIds.includes(p.slug))
-          );
+          return parsed
+            .filter(
+              (p) => p && p.id && !deletedIds.includes(p.id) && !(p.slug && deletedIds.includes(p.slug))
+            )
+            .map((p) =>
+              typeof p.id === 'string' && p.id.startsWith('ss-') && typeof p.name === 'string' && p.name.startsWith('SS OIL ')
+                ? { ...p, name: p.name.replace(/^SS OIL\s+/i, '') }
+                : p
+            );
         }
       }
     } catch (e) {
